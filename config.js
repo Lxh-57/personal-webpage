@@ -82,7 +82,7 @@ window.SITE_CONFIG = {
       footer: "开源项目",
 
       // 导航栏
-      nav: { about: "关于我", features: "我的技能", history: "我的过去", contact: "联系我" },
+      nav: { about: "关于我", features: "我的技能", history: "我的奋斗", contact: "联系我" },
 
       // 板块标题
       section: { about: "关于我", features: "我的爱好", history: "我的奋斗", contact: "联系我" },
