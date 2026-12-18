@@ -24,7 +24,7 @@ window.SITE_CONFIG = {
   },
 
   // GitHub 仓库地址（页脚显示，留空则不显示）
-  github: "https://github.com/Lxh-57/web",
+  github: "https://github.com/Lxh-57/personal-webpage",
 
   // ==================== 三语文案（zh 简中 / zhHant 繁中 / en 英文） ====================
   // 卡片图标支持纯文本或 HTML（图片图标使用 HTML）。
