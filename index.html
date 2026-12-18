@@ -9,7 +9,7 @@
 <body>
 
     
-    <!-- 更改鼠标样式 -->
+ <!-- 更改鼠标样式 -->
     <div id="custom-cursor" style="position: fixed; pointer-events: none; z-index: 9999; width: 32px; height: 32px; background: url('images/link-c-2.cur');"></div>
     <script>
       const cursor = document.getElementById('custom-cursor');
@@ -17,8 +17,55 @@
         cursor.style.left = e.clientX + 'px';
         cursor.style.top = e.clientY + 'px';
       });
-    </script>
 
+      // --- 以下为追加代码：解决鼠标离开网页时光标残影问题 ---
+    (function() {
+      const customCursor = document.getElementById('custom-cursor'); // 请确保这里的 'cursor' 与你原代码中获取的 ID 一致
+        
+      if (customCursor) {
+        // 当鼠标离开整个浏览器窗口时
+        document.addEventListener('mouseleave', function() {
+          customCursor.style.display = 'none';
+        });
+
+        // 当鼠标重新进入浏览器窗口时
+        document.addEventListener('mouseenter', function() {
+          customCursor.style.display = 'block';
+        });
+      }
+    })();
+
+      // --- 以下为追加代码：解决残影问题（平滑淡出版） ---
+    (function() {
+     const cursorEl = document.getElementById('custom-cursor'); 
+
+     if (cursorEl) {
+      // 1. 动态注入 CSS 样式，增加透明度过渡动画
+       const style = document.createElement('style');
+      style.textContent = `
+        #cursor {
+          transition: opacity 0.3s ease !important; /* 0.3秒的淡入淡出动画 */
+        }
+        #cursor.cursor-fade-out {
+          opacity: 0 !important; /* 隐藏时的状态 */
+        }
+      `;
+      document.head.appendChild(style);
+        // 2. 监听鼠标离开窗口，添加淡出类
+      document.addEventListener('mouseleave', function() {
+        cursorEl.classList.add('cursor-fade-out');
+      });
+      // 3. 监听鼠标重新进入窗口，移除淡出类
+      document.addEventListener('mouseenter', function() {
+        cursorEl.classList.remove('cursor-fade-out');
+      });
+      }
+    })();
+    </script>
+</body>
+</html>
+
+</script>
 
     <!-- 背景装饰光斑 -->
     <div class="blob blob--pink" aria-hidden="true"></div>
