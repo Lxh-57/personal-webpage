@@ -33,7 +33,7 @@
 
 | 联系方式区 | 移动端 |
 | :---: | :---: |
-| <img src="images/readme6.png" alt="联系方式区块" width="100%"> | <img src="images/readme7.png" alt="移动端首屏" width="260"> |
+| <img src="images/readme6.png" alt="联系方式区块" width="70%"> | <img src="images/readme7.png" alt="移动端首屏" width="260"> |
 
 ## 功能特性
 
