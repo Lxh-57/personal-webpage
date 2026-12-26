@@ -62,11 +62,40 @@ window.SITE_CONFIG = {
       about: "一个热爱设计与BA的初三牲，furry控，希望为你创造新奇或是温暖的体验；欢迎技术交流，也可以与你闲聊",
 
       // 特色卡片（可增删；link 为卡片跳转链接，留空则卡片不可点击）
+      // detail 为悬停/点击卡片后滑出的详情侧边栏内容（可省略；points 为要点列表，link 为可选链接）
       features: [
-        { icon: "☕", title: "设计开发", desc: "主攻前端开发，版开发~", link: "https://github.com/Lxh-57" },
-        { icon: "🔬", title: "理科猫", desc: "物理化学第一的水平啦~", link: "https://www.science.org/" },
-        { icon: '<img src="images/BA.png" alt="BA">', title: "BA", desc: "蔚蓝档案好玩喵~", link: "https://arona.icu/main" },
-        { icon: '<img src="images/MC.png" alt="MC">', title: "MC", desc: "五年牢玩家，只玩生电喵~", link: "https://www.minecraft.net/" },
+        {
+          icon: "☕", title: "设计开发", desc: "主攻前端开发，版开发~", link: "https://github.com/Lxh-57",
+          detail: {
+            title: "设计开发",
+            points: ["主攻前端开发，专注页面设计与交互实现", "喜欢干净、有呼吸感的界面", "开源项目欢迎交流"],
+            link: { text: "查看 GitHub", url: "https://github.com/Lxh-57" }
+          }
+        },
+        {
+          icon: "🔬", title: "理科猫", desc: "物理化学第一的水平啦~", link: "https://www.science.org/",
+          detail: {
+            title: "理科猫",
+            points: ["物理、化学成绩年级前列", "喜欢用理科思维拆解问题", "对实验与自然现象充满好奇"],
+            link: { text: "了解物理化学", url: "https://www.science.org/" }
+          }
+        },
+        {
+          icon: '<img src="images/BA.png" alt="BA">', title: "BA", desc: "蔚蓝档案好玩喵~", link: "https://arona.icu/main",
+          detail: {
+            title: "蔚蓝档案",
+            points: ["阿洛娜与白子的老粉", "喜欢轻松的日常剧情", "偶尔画点 BA 同人"],
+            link: { text: "访问蔚蓝档案", url: "https://arona.icu/main" }
+          }
+        },
+        {
+          icon: '<img src="images/MC.png" alt="MC">', title: "MC", desc: "五年牢玩家，只玩生电喵~", link: "https://www.minecraft.net/",
+          detail: {
+            title: "Minecraft",
+            points: ["五年牢玩家，只玩生电", "喜欢红石机关与自动化", "常泡在生存服里造机器"],
+            link: { text: "访问官网", url: "https://www.minecraft.net/" }
+          }
+        },
       ],
 
       // 我的过去（时间轴，可增删；留空数组则整个板块隐藏）
@@ -131,10 +160,38 @@ window.SITE_CONFIG = {
       about: "A junior high schooler who loves design and Blue Archive, and a furry fan at heart. I hope to bring you novel or heartwarming experiences; welcome for tech talk, or just to chat.",
 
       features: [
-        { icon: "☕", title: "Design & Dev", desc: "Focusing on front-end development~", link: "https://github.com/Lxh-57" },
-        { icon: "🔬", title: "Science Cat", desc: "Top of the class in physics and chemistry~", link: "https://www.science.org/" },
-        { icon: '<img src="images/BA.png" alt="BA">', title: "Blue Archive", desc: "Blue Archive is so much fun~", link: "https://arona.icu/main" },
-        { icon: '<img src="images/MC.png" alt="MC">', title: "Minecraft", desc: "Five-year veteran, redstone-only player~", link: "https://www.minecraft.net/" },
+        {
+          icon: "☕", title: "Design & Dev", desc: "Focusing on front-end development~", link: "https://github.com/Lxh-57",
+          detail: {
+            title: "Design & Dev",
+            points: ["Front-end development, UI design and interaction", "Loves clean, breathable interfaces", "Open-source projects welcome"],
+            link: { text: "View GitHub", url: "https://github.com/Lxh-57" }
+          }
+        },
+        {
+          icon: "🔬", title: "Science Cat", desc: "Top of the class in physics and chemistry~", link: "https://www.science.org/",
+          detail: {
+            title: "Science Cat",
+            points: ["Top of the grade in physics and chemistry", "Loves breaking problems down scientifically", "Curious about experiments and nature"],
+            link: { text: "Explore science", url: "https://www.science.org/" }
+          }
+        },
+        {
+          icon: '<img src="images/BA.png" alt="BA">', title: "Blue Archive", desc: "Blue Archive is so much fun~", link: "https://arona.icu/main",
+          detail: {
+            title: "Blue Archive",
+            points: ["Long-time fan of Arona and Shiroko", "Enjoys lighthearted slice-of-life stories", "Sometimes draws BA fan art"],
+            link: { text: "Visit Blue Archive", url: "https://arona.icu/main" }
+          }
+        },
+        {
+          icon: '<img src="images/MC.png" alt="MC">', title: "Minecraft", desc: "Five-year veteran, redstone-only player~", link: "https://www.minecraft.net/",
+          detail: {
+            title: "Minecraft",
+            points: ["Five-year veteran, redstone-only player", "Loves redstone contraptions and automation", "Builds machines on survival servers"],
+            link: { text: "Visit website", url: "https://www.minecraft.net/" }
+          }
+        },
       ],
 
       timeline: [
@@ -192,10 +249,38 @@ window.SITE_CONFIG = {
       about: "一個熱愛設計與BA的國三生，furry控，希望為你創造新奇或是溫暖的體驗;歡迎技術交流，也可以與你閒聊",
 
       features: [
-        { icon: "☕", title: "設計開發", desc: "主攻前端開發，版開發~", link: "https://github.com/Lxh-57" },
-        { icon: "🔬", title: "理科貓", desc: "物理化學第一的水準啦~", link: "https://www.science.org/" },
-        { icon: '<img src="images/BA.png" alt="BA">', title: "BA", desc: "蔚藍檔案好玩喵~", link: "https://arona.icu/main" },
-        { icon: '<img src="images/MC.png" alt="MC">', title: "MC", desc: "五年牢玩家，只玩生電喵~", link: "https://www.minecraft.net/" },
+        {
+          icon: "☕", title: "設計開發", desc: "主攻前端開發，版開發~", link: "https://github.com/Lxh-57",
+          detail: {
+            title: "設計開發",
+            points: ["主攻前端開發，專注頁面設計與互動實現", "喜歡乾淨、有呼吸感的介面", "開源專案歡迎交流"],
+            link: { text: "查看 GitHub", url: "https://github.com/Lxh-57" }
+          }
+        },
+        {
+          icon: "🔬", title: "理科貓", desc: "物理化學第一的水準啦~", link: "https://www.science.org/",
+          detail: {
+            title: "理科貓",
+            points: ["物理、化學成績年級前列", "喜歡用理科思維拆解問題", "對實驗與自然現象充滿好奇"],
+            link: { text: "了解物理化學", url: "https://www.science.org/" }
+          }
+        },
+        {
+          icon: '<img src="images/BA.png" alt="BA">', title: "BA", desc: "蔚藍檔案好玩喵~", link: "https://arona.icu/main",
+          detail: {
+            title: "蔚藍檔案",
+            points: ["阿洛娜與白子的老粉", "喜歡輕鬆的日常劇情", "偶爾畫點 BA 同人"],
+            link: { text: "前往蔚藍檔案", url: "https://arona.icu/main" }
+          }
+        },
+        {
+          icon: '<img src="images/MC.png" alt="MC">', title: "MC", desc: "五年牢玩家，只玩生電喵~", link: "https://www.minecraft.net/",
+          detail: {
+            title: "Minecraft",
+            points: ["五年牢玩家，只玩生電", "喜歡紅石機關與自動化", "常泡在生存服裡造機器"],
+            link: { text: "前往官網", url: "https://www.minecraft.net/" }
+          }
+        },
       ],
 
       timeline: [

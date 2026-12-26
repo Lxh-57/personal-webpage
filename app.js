@@ -9,6 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const LANG_LABELS = { zh: '简', zhHant: '繁', en: 'EN' };
     const LANG_ATTRS = { zh: 'zh-CN', zhHant: 'zh-Hant', en: 'en' };
     const $ = (id) => document.getElementById(id);
+    const escapeHtml = (str) =>
+        String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     // ---------- 语言检测（手动选择 > 浏览器语言） ----------
     const detectLanguage = () => {
@@ -82,6 +84,65 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     const observeReveals = () => {
         document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+    };
+
+    // ---------- 技能卡片详情侧边栏（聚焦状态管理） ----------
+    const isFineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let activeFeatureItem = null;
+    let featureBackdrop = null;
+
+    const ensureFeatureBackdrop = () => {
+        if (!featureBackdrop) {
+            featureBackdrop = document.createElement('div');
+            featureBackdrop.className = 'feature-backdrop';
+            featureBackdrop.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(featureBackdrop);
+        }
+        return featureBackdrop;
+    };
+
+    const closeFeatureItem = () => {
+        if (!activeFeatureItem) return;
+        const detail = activeFeatureItem.querySelector('.feature-detail');
+        if (detail) detail.setAttribute('aria-hidden', 'true');
+        activeFeatureItem.classList.remove('is-active');
+        activeFeatureItem = null;
+        document.body.classList.remove('feature-focus');
+        if (featureBackdrop) featureBackdrop.classList.remove('is-visible');
+    };
+
+    const openFeatureItem = (item) => {
+        if (!item || !item.querySelector('.feature-detail')) return;
+        if (activeFeatureItem === item) return;
+        closeFeatureItem();
+        activeFeatureItem = item;
+        item.classList.add('is-active');
+        document.body.classList.add('feature-focus');
+        ensureFeatureBackdrop().classList.add('is-visible');
+        const detail = item.querySelector('.feature-detail');
+        if (detail) detail.setAttribute('aria-hidden', 'false');
+    };
+
+    const renderFeatureDetail = (feature) => {
+        const d = feature && feature.detail;
+        if (!d) return '';
+        const title = escapeHtml(d.title || feature.title || '');
+        const points = Array.isArray(d.points)
+            ? d.points.filter((p) => p !== null && p !== undefined && String(p).trim() !== '')
+            : [];
+        const list = points.length
+            ? `<ul class="feature-detail__list">${points.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>`
+            : '';
+        const linkUrl = d.link && d.link.url ? String(d.link.url).trim() : '';
+        const link = linkUrl
+            ? `<a class="feature-detail__link" href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(d.link.text || linkUrl)}</a>`
+            : '';
+        return `
+            <aside class="feature-detail" aria-hidden="true">
+                <h4 class="feature-detail__title">${title}</h4>
+                ${list}
+                ${link}
+            </aside>`;
     };
 
     // ---------- 主题切换（持久化 + 跟随系统） ----------
@@ -196,7 +257,8 @@ document.addEventListener('DOMContentLoaded', () => {
             .map((item) => `<li><a href="${item.href}">${item.label}</a></li>`)
             .join('');
 
-        // 特色卡片（配置 link 后整卡变为链接，新窗口打开）
+        // 特色卡片（配置 link 后整卡变为链接，新窗口打开；detail 渲染为详情侧边栏）
+        closeFeatureItem();
         const features = cfg.features || [];
         $('featuresGrid').innerHTML = features
             .map((f) => {
@@ -205,9 +267,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="feature-card__icon" aria-hidden="true">${f.icon || '✨'}</div>
                     <h3 class="feature-card__title">${f.title}</h3>
                     <p class="feature-card__desc">${f.desc}</p>`;
-                return link
-                    ? `<a class="glass feature-card reveal" href="${link}" target="_blank" rel="noopener noreferrer">${inner}</a>`
-                    : `<article class="glass feature-card reveal">${inner}</article>`;
+                const card = link
+                    ? `<a class="glass feature-card" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+                    : `<article class="glass feature-card">${inner}</article>`;
+                return `<div class="feature-item reveal">${card}${renderFeatureDetail(f)}</div>`;
             })
             .join('');
 
@@ -281,6 +344,38 @@ document.addEventListener('DOMContentLoaded', () => {
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
     renderAll();
+
+    // ---------- 技能卡片详情交互（桌面悬停 / 移动端点击） ----------
+    const featuresGrid = $('featuresGrid');
+    featuresGrid.addEventListener('mouseover', (e) => {
+        if (!isFineHover.matches) return;
+        const item = e.target.closest('.feature-item');
+        if (item) openFeatureItem(item);
+    });
+    featuresGrid.addEventListener('mouseout', (e) => {
+        if (!isFineHover.matches) return;
+        const item = e.target.closest('.feature-item');
+        if (!item) return;
+        // 仍停留在同一卡片/详情内则不关闭
+        if (e.relatedTarget && item.contains(e.relatedTarget)) return;
+        if (activeFeatureItem === item) closeFeatureItem();
+    });
+    featuresGrid.addEventListener('click', (e) => {
+        if (isFineHover.matches) return;
+        const item = e.target.closest('.feature-item');
+        if (!item) return;
+        // 详情内的链接正常跳转；点卡片本身仅开关详情
+        if (e.target.closest('.feature-detail__link')) return;
+        if (e.target.closest('.feature-detail')) return;
+        if (e.target.closest('.feature-card')) e.preventDefault();
+        if (activeFeatureItem === item) closeFeatureItem();
+        else openFeatureItem(item);
+    });
+    // 移动端：点击空白处关闭详情
+    document.addEventListener('click', (e) => {
+        if (isFineHover.matches || !activeFeatureItem) return;
+        if (!e.target.closest('.feature-item')) closeFeatureItem();
+    });
 
     // ---------- 导航栏滚动效果 ----------
     const navbar = $('navbar');
@@ -462,4 +557,48 @@ document.addEventListener('DOMContentLoaded', () => {
         const qqMster = getCfg().qqMster ? String(getCfg().qqMster).trim() : '';
         copyText(qqMster, (getCfg().toast || {}).qq || '✅ 已复制');
     });
+
+    // ---------- 自定义光标 ----------
+    const cursorEl = $('custom-cursor');
+    if (cursorEl) {
+        if (!isFineHover.matches) {
+            // 移动端 / 触屏：不显示自定义光标
+            cursorEl.style.display = 'none';
+        } else {
+            let cursorMoved = false;
+            document.addEventListener('mousemove', (e) => {
+                cursorEl.style.left = `${e.clientX}px`;
+                cursorEl.style.top = `${e.clientY}px`;
+                if (!cursorMoved) {
+                    cursorMoved = true;
+                    cursorEl.classList.add('is-visible');
+                }
+            });
+            // 鼠标离开窗口淡出，重新进入淡入
+            document.addEventListener('mouseleave', () => cursorEl.classList.remove('is-visible'));
+            document.addEventListener('mouseenter', () => {
+                if (cursorMoved) cursorEl.classList.add('is-visible');
+            });
+            // 悬停在可点击元素上时切换指针样式
+            const cursorHoverSelector = 'a, button, [role="button"], .feature-card, .feature-detail, input, select, textarea, label';
+            document.addEventListener('mouseover', (e) => {
+                const interactive = e.target && e.target.closest && e.target.closest(cursorHoverSelector);
+                cursorEl.classList.toggle('is-hover', Boolean(interactive));
+            });
+        }
+    }
+
+    // ---------- 全局点击水波纹 ----------
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            ripple.style.left = `${e.clientX}px`;
+            ripple.style.top = `${e.clientY}px`;
+            document.body.appendChild(ripple);
+            ripple.addEventListener('animationend', () => ripple.remove());
+            setTimeout(() => ripple.remove(), 1200);
+        });
+    }
 });

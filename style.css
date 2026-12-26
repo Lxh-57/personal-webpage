@@ -1,5 +1,38 @@
-/*隐藏鼠标样式*/
-* { cursor: none !important; }
+/* ==========================================================
+   自定义光标
+   仅在支持悬停的精细指针设备（桌面）启用：隐藏原生光标并使用自定义图；
+   移动端 / 触屏保持原生行为，且不显示自定义光标
+   ========================================================== */
+@media (hover: hover) and (pointer: fine) {
+    * { cursor: none !important; }
+}
+
+#custom-cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 9999;
+    width: 32px;
+    height: 32px;
+    pointer-events: none;
+    background: url("images/link-c-2.cur") center / contain no-repeat;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+#custom-cursor.is-visible {
+    opacity: 1;
+}
+
+/* 悬停在可点击元素上时切换指针样式 */
+#custom-cursor.is-hover {
+    background-image: url("images/link-c-1.cur");
+}
+
+/* 触屏 / 移动端不显示自定义光标 */
+@media (hover: none), (pointer: coarse) {
+    #custom-cursor { display: none !important; }
+}
 
 /* ==========================================================
    设计系统（Design Tokens）
@@ -641,7 +674,20 @@ html[data-lang="en"] .lang-switch__option[data-lang="en"] {
     gap: 24px;
 }
 
+/* 卡片容器：包裹「卡片 + 详情面板」，让详情面板能从卡片后方滑出 */
+.feature-item {
+    position: relative;
+    display: flex;
+    z-index: 1;
+}
+
+/* 聚焦时提升层级，压过毛玻璃遮罩 */
+.feature-item.is-active {
+    z-index: 60;
+}
+
 .feature-card {
+    flex: 1;
     padding: 32px 26px;
     text-align: center;
     transition: transform var(--transition), box-shadow var(--transition);
@@ -652,11 +698,119 @@ html[data-lang="en"] .lang-switch__option[data-lang="en"] {
     box-shadow: var(--shadow-hover);
 }
 
+.feature-item.is-active .feature-card {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+}
+
 /* 链接形态的卡片：与普通卡片外观完全一致（去下划线/继承颜色/块级） */
 a.feature-card {
     display: block;
     text-decoration: none;
     color: inherit;
+}
+
+/* 技能卡片详情侧边栏：初始藏在卡片后方，激活时向下滑出 */
+.feature-detail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-top: -18px;
+    z-index: -1;
+    padding: 34px 22px 20px;
+    border-radius: var(--radius);
+    background: var(--glass-strong);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--text);
+    text-align: left;
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+    transform-origin: top center;
+    pointer-events: none;
+    transition: opacity var(--transition), transform var(--transition);
+}
+
+.feature-item.is-active .feature-detail {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.feature-detail__title {
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.feature-detail__list {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.feature-detail__list li {
+    position: relative;
+    padding-left: 18px;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.feature-detail__list li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.55em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gradient);
+}
+
+.feature-detail__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: none;
+    transition: color var(--transition), transform var(--transition);
+}
+
+.feature-detail__link:hover {
+    color: var(--accent);
+    transform: translateX(2px);
+}
+
+/* 聚焦某张技能卡片时，页面其余部分毛玻璃虚化 */
+.feature-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px) saturate(1.1);
+    -webkit-backdrop-filter: blur(5px) saturate(1.1);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition);
+}
+
+[data-theme="dark"] .feature-backdrop {
+    background: rgba(20, 14, 34, 0.35);
+}
+
+.feature-backdrop.is-visible {
+    opacity: 1;
 }
 
 .feature-card__icon {
@@ -993,4 +1147,29 @@ a.feature-card {
 
 body {
     animation: page-in 0.7s ease both;
+}
+
+/* ==========================================================
+   全局点击水波纹
+   ========================================================== */
+.ripple {
+    position: fixed;
+    z-index: 500;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    pointer-events: none;
+    transform: scale(0);
+    animation: ripple-expand 0.65s ease-out forwards;
+}
+
+@keyframes ripple-expand {
+    0% { transform: scale(0); opacity: 0.75; }
+    100% { transform: scale(14); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ripple { display: none; }
 }

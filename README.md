@@ -48,6 +48,9 @@
 | 缓动滚动 | 自有 `requestAnimationFrame` 三次缓动，补偿固定导航栏高度 |
 | 一键复制 | 优先 Clipboard API，失败降级 `execCommand`，带 Toast 反馈 |
 | 响应式 | 1200 / 900 / 768 / 600 四档断点，移动端汉堡菜单 |
+| 自定义光标 | 桌面端使用 `images/*.cur` 光标：悬停可点击元素切换指针，鼠标离开窗口自动淡出，移动端 / 触屏自动禁用 |
+| 技能卡片详情 | 悬停卡片时详情侧边栏从卡片后方滑出并聚焦该卡片，其余区域毛玻璃虚化；移动端点击卡片展开、点击空白收起 |
+| 点击水波纹 | 页面任意位置点击生成半透明白色水波纹，向外扩散淡出 |
 | 无障碍 | 语义化标签、`aria-label`、键盘可达、尊重 `prefers-reduced-motion` |
 
 ## 工作原理
@@ -123,6 +126,8 @@ window.SITE_CONFIG = {
 
 - `features` 与 `timeline` 都是数组，增删条目即生效；卡片 `link` 留空则该卡片不可点击。
 - 卡片 `icon` 支持纯文本或 HTML，可用 `<img>` 放置图片图标。
+- 卡片可选的 `detail` 字段用于悬停 / 点击后滑出的详情侧边栏：`detail.title` 为标题（缺省用卡片 `title`），`detail.points` 为要点数组，`detail.link` 为可选链接 `{ text, url }`；省略 `detail` 则该卡片不显示详情栏。
+- 自定义光标文件位于 `images/link-c-2.cur`（默认）与 `images/link-c-1.cur`（悬停可点击元素时），按需替换即可。
 - 新增语言：在 `text` 下补一份配置，并在 `app.js` 的 `LANGUAGES`、`LANG_LABELS`、`LANG_ATTRS` 中登记。
 
 ## 样式定制
